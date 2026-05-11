@@ -198,7 +198,6 @@ resource "azurerm_storage_mover_project" "test" {
 }
 
 func (r StorageMoverJobDefinitionTestResource) basic(data acceptance.TestData) string {
-	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
@@ -218,7 +217,7 @@ resource "azurerm_storage_mover_job_definition" "test" {
   source_name              = azurerm_storage_mover_source_endpoint.test.name
   target_name              = azurerm_storage_mover_target_endpoint.test.name
 }
-`, template, data.RandomInteger)
+`, r.template(data), data.RandomInteger)
 }
 
 func (r StorageMoverJobDefinitionTestResource) requiresImport(data acceptance.TestData) string {
@@ -238,7 +237,6 @@ resource "azurerm_storage_mover_job_definition" "import" {
 }
 
 func (r StorageMoverJobDefinitionTestResource) complete(data acceptance.TestData) string {
-	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
@@ -261,11 +259,10 @@ resource "azurerm_storage_mover_job_definition" "test" {
   target_sub_path          = "/"
   description              = "Example Job Definition Description"
 }
-`, template, data.RandomInteger)
+`, r.template(data), data.RandomInteger)
 }
 
 func (r StorageMoverJobDefinitionTestResource) update(data acceptance.TestData) string {
-	template := r.template(data)
 	return fmt.Sprintf(`
 provider "azurerm" {
   features {
@@ -288,5 +285,5 @@ resource "azurerm_storage_mover_job_definition" "test" {
   target_sub_path          = "/"
   description              = "Update example Job Definition Description"
 }
-`, template, data.RandomInteger)
+`, r.template(data), data.RandomInteger)
 }
