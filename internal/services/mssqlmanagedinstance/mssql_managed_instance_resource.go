@@ -65,6 +65,8 @@ type MsSqlManagedInstanceModel struct {
 	Tags                              map[string]string                   `tfschema:"tags"`
 	DatabaseFormat                    string                              `tfschema:"database_format"`
 	HybridSecondaryUsage              string                              `tfschema:"hybrid_secondary_usage"`
+	// PRICING MODEL SUPPORT: Add model field so Terraform can decode/encode `pricing_model`.
+	PricingModel string `tfschema:"pricing_model"`
 }
 
 type AzureActiveDirectoryAdministrator struct {
@@ -253,6 +255,16 @@ func (r MsSqlManagedInstanceResource) Arguments() map[string]*pluginsdk.Schema {
 			Optional:     true,
 			Default:      managedinstances.HybridSecondaryUsageActive,
 			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForHybridSecondaryUsage(), false),
+		},
+
+		// PRICING MODEL SUPPORT: Expose `pricing_model` argument (`Regular` or `Freemium`).
+		// NOTE: This is ForceNew because SQL MI pricing model is a create-time choice.
+		"pricing_model": {
+			Type:         schema.TypeString,
+			Optional:     true,
+			ForceNew:     true,
+			Default:      string(managedinstances.FreemiumTypeRegular),
+			ValidateFunc: validation.StringInSlice(managedinstances.PossibleValuesForFreemiumType(), false),
 		},
 
 		"identity": commonschema.SystemAssignedUserAssignedIdentityOptional(),
@@ -486,6 +498,8 @@ func (r MsSqlManagedInstanceResource) Create() sdk.ResourceFunc {
 					Administrators:       expandMsSqlManagedInstanceExternalAdministrators(model.AzureActiveDirectoryAdministrator),
 					DatabaseFormat:       pointer.To(managedinstances.ManagedInstanceDatabaseFormat(model.DatabaseFormat)),
 					HybridSecondaryUsage: pointer.To(managedinstances.HybridSecondaryUsage(model.HybridSecondaryUsage)),
+					// PRICING MODEL SUPPORT: Send `pricing_model` to ARM request payload.
+					PricingModel: pointer.To(managedinstances.FreemiumType(model.PricingModel)),
 				},
 				Tags: pointer.To(model.Tags),
 			}
@@ -803,6 +817,8 @@ func (r MsSqlManagedInstanceResource) Read() sdk.ResourceFunc {
 					}
 					model.DatabaseFormat = string(pointer.From(props.DatabaseFormat))
 					model.HybridSecondaryUsage = string(pointer.From(props.HybridSecondaryUsage))
+					// PRICING MODEL SUPPORT: Read `pricing_model` from API response back into Terraform state.
+					model.PricingModel = string(pointer.From(props.PricingModel))
 					model.GeneralPurposeV2Enabled = pointer.From(props.IsGeneralPurposeV2)
 				}
 			}
